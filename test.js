@@ -78,6 +78,8 @@ async function main() {
   assert(!profile.text.includes('wa.me'), 'whatsapp is not a guessed link');
   assert(profile.text.includes('/img/anir.jpg'), 'portrait');
   assert(profile.text.includes('application/ld+json'), 'person json-ld');
+  assert(profile.text.includes('<title>أنير — ANIR</title>'), 'profile title not duplicated');
+  assert(profile.text.includes('og:image" content="https://anir-blog.onrender.com/img/anir.jpg"'), 'portrait as share image');
 
   const profileImg = await get(base, '/img/anir.jpg');
   assert.equal(profileImg.status, 200, 'portrait served');
