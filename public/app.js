@@ -24,7 +24,7 @@ const el = {
   gameClose: $('#gameClose'), resumeGame: $('#resumeGame'), starterChips: $('#starterChips'),
   dialog: $('#dialog'), dlgTitle: $('#dlgTitle'), dlgText: $('#dlgText'), dlgYes: $('#dlgYes'), dlgNo: $('#dlgNo'),
   toast: $('#toast'), replybar: $('#replybar'), rbName: $('#rbName'), rbText: $('#rbText'), rbClose: $('#rbClose'),
-  reactBar: $('#reactBar'), rxReply: $('#rxReply'), reqs: $('#reqs'), skipBtn: $('#skipBtn'),
+  reactBar: $('#reactBar'), rxReply: $('#rxReply'), rxWho: $('#rxWho'), reqs: $('#reqs'), skipBtn: $('#skipBtn'),
   exSheet: $('#exSheet'), exPlat: $('#exPlat'), exForm: $('#exForm'), exHandle: $('#exHandle'), exSend: $('#exSend')
 };
 
@@ -519,9 +519,16 @@ function clearReply() {
 }
 el.rbClose.addEventListener('click', clearReply);
 
+function haptic(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 12); } catch {} }
 function openReactBar(bubble, m) {
   reactTarget = m;
   el.reactBar.hidden = false;
+  const mine = (m.rx || []).find(x => x.by === 'me');
+  const them = (m.rx || []).find(x => x.by === 'them');
+  for (const b of el.reactBar.querySelectorAll('[data-emoji]')) b.classList.toggle('on', !!mine && mine.emoji === b.dataset.emoji);
+  const who = [mine ? 'أنت ' + mine.emoji : '', them ? 'الغريب ' + them.emoji : ''].filter(Boolean).join(' · ');
+  el.rxWho.textContent = who;
+  el.rxWho.hidden = !who;
   const r = bubble.getBoundingClientRect();
   const bw = el.reactBar.offsetWidth, bh = el.reactBar.offsetHeight;
   let top = r.top - bh - 10;
@@ -571,7 +578,69 @@ document.addEventListener('click', e => {
 }, true);
 el.msgs.addEventListener('scroll', () => { if (!el.reactBar.hidden) closeReactBar(); }, { passive: true });
 
+let pressTimer = null;
+let drag = null;
+let suppressClick = false;
+const SWIPE_ARM = 54, SWIPE_MAX = 92;
+function cancelPress() { clearTimeout(pressTimer); pressTimer = null; }
+
+el.msgs.addEventListener('pointerdown', e => {
+  if (current !== 'chat') return;
+  if (e.target.closest('.quote') || e.target.closest('.rxitem')) return;
+  const bubble = e.target.closest('.bubble');
+  if (!bubble) return;
+  const m = findMsg(bubble.dataset.mid);
+  if (!m) return;
+  drag = { bubble, m, x: e.clientX, y: e.clientY, dx: 0, active: false };
+  cancelPress();
+  pressTimer = setTimeout(() => {
+    if (drag && !drag.active) { openReactBar(bubble, m); haptic(10); }
+  }, 420);
+});
+el.msgs.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.active) {
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      drag.active = true;
+      cancelPress();
+      drag.bubble.classList.add('swiping');
+      if (!drag.bubble.querySelector('.swarw')) {
+        drag.bubble.insertAdjacentHTML('beforeend', '<svg class="ic swarw"><use href="#i-reply"/></svg>');
+      }
+    } else return;
+  }
+  const d = Math.max(-SWIPE_MAX, Math.min(SWIPE_MAX, dx));
+  drag.dx = d;
+  drag.bubble.style.transform = 'translateX(' + d + 'px)';
+  drag.bubble.classList.toggle('armed', Math.abs(d) >= SWIPE_ARM);
+});
+function endDrag(fire) {
+  if (!drag) return;
+  const { bubble, m, dx, active } = drag;
+  cancelPress();
+  if (active) {
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 400);
+    bubble.style.transform = '';
+    bubble.classList.remove('swiping', 'armed');
+    const arrow = bubble.querySelector('.swarw');
+    if (arrow) arrow.remove();
+    if (fire && Math.abs(dx) >= SWIPE_ARM && matched) { haptic(14); setReply(m); }
+  }
+  drag = null;
+}
+window.addEventListener('pointerup', () => endDrag(true));
+window.addEventListener('pointercancel', () => endDrag(false));
+document.addEventListener('contextmenu', e => {
+  if (e.target.closest('.msgs, .bubble, .offer, .sys, .tnote, .crow')) e.preventDefault();
+});
+document.addEventListener('selectstart', e => {
+  if (e.target.closest('.msgs, .bubble, .offer, .sys, .tnote, .crow, .topbar')) e.preventDefault();
+});
+
 function onBubbleClick(e) {
+  if (suppressClick) return;
   const quote = e.target.closest('.quote');
   if (quote) { jumpTo(quote.dataset.jump); return; }
   const bubble = e.target.closest('.bubble');
