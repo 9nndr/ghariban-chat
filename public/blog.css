@@ -206,7 +206,8 @@ main { padding-block: 34px 60px; }
 }
 .card:hover { border-color: var(--line-strong); transform: translateY(-2px); }
 .card-img img { border: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
-.card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; }
+.card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.card-body h3, .card-body .excerpt, .card-body .meta { align-self: stretch; }
 .card h3 { margin: 0; font-size: 19px; line-height: 1.45; font-weight: 700; }
 .card h3 a:hover { color: var(--accent); }
 .excerpt { margin: 0; color: var(--fg-2); font-size: 14.5px; line-height: 1.8; }
