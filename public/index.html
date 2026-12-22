@@ -26,21 +26,46 @@
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-ticks" viewBox="0 0 24 24"><path d="M1 12.5 5.5 17 14 8"/><path d="M9.5 12.5 14 17 22.5 8"/></symbol>
+  <symbol id="i-reply" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 7 7v4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
 </svg>
 
 <div class="app">
   <header class="topbar">
-    <span class="logo"><svg class="ic"><use href="#i-chat"/></svg></span>
-    <h1>غريبان</h1>
-    <div class="state" id="state"><span class="dot" id="dot"></span><span id="stateText">متصلين ٠</span></div>
-    <button class="iconbtn" id="menuBtn" aria-label="خيارات المحادثة"><svg class="ic"><use href="#i-more"/></svg></button>
+    <button class="iconbtn back" id="backBtn" aria-label="رجوع" hidden><svg class="ic"><use href="#i-back"/></svg></button>
+    <span class="logo" id="logo"><svg class="ic"><use href="#i-chat"/></svg></span>
+    <div class="titles">
+      <h1 id="title">غريبان</h1>
+      <div class="state" id="state"><span class="dot" id="dot"></span><span id="stateText">متصلين ٠</span></div>
+    </div>
+    <button class="iconbtn skipbtn" id="skipBtn" aria-label="غريب تاني" hidden><svg class="ic"><use href="#i-skip"/></svg><span>غريب تاني</span></button>
+    <button class="iconbtn" id="menuBtn" aria-label="خيارات" hidden><svg class="ic"><use href="#i-more"/></svg></button>
   </header>
+  <div class="netbar" id="netbar" hidden></div>
 
-  <section class="screen on" id="landing">
+  <section class="screen on" id="list">
+    <div class="reqs" id="reqs" hidden></div>
+    <div class="chats" id="chats"></div>
+    <div class="listempty" id="listEmpty" hidden>
+      <svg class="ic"><use href="#i-chat"/></svg>
+      <h2>مفيش محادثات لسه</h2>
+      <p>اضغط «محادثة جديدة» وهنوصلك بغريب. كل محادثة بتخلص هتلاقيها هنا.</p>
+    </div>
+    <div class="listfoot"><svg class="ic"><use href="#i-lock"/></svg><span>محادثاتك محفوظة على الجهاز ده بس</span></div>
+    <button class="fab" id="newChat"><svg class="ic"><use href="#i-plus"/></svg><span>محادثة جديدة</span></button>
+  </section>
+
+  <section class="screen" id="landing">
     <div class="landing">
       <div class="biglogo"><svg class="ic"><use href="#i-chat"/></svg></div>
       <h2>غريبان… ومحادثة واحدة</h2>
-      <p class="lead">اضغط ابدأ، وهنوصلك بشخص غريب عشوائي. من غير حساب ولا اسم ولا صورة، والرسايل مش بتتخزن.</p>
+      <p class="lead">اضغط ابدأ، وهنوصلك بشخص غريب عشوائي. من غير حساب ولا اسم ولا صورة، والرسايل بتتحفظ على جهازك بس عشان ترجع تقراها.</p>
       <label class="gate">
         <input type="checkbox" id="adult">
         <span class="box"><svg class="ic"><use href="#i-check"/></svg></span>
@@ -73,6 +98,11 @@
       <div class="gt-head"><b id="gameName"></b><button type="button" class="iconbtn sm" id="gameClose" aria-label="قفل اللعبة"><svg class="ic"><use href="#i-close"/></svg></button></div>
       <div class="gt-body" id="gameBody"></div>
     </div>
+    <div class="replybar" id="replybar" hidden>
+      <svg class="ic"><use href="#i-reply"/></svg>
+      <div class="rb-body"><b id="rbName">الغريب</b><span id="rbText"></span></div>
+      <button type="button" class="iconbtn sm" id="rbClose" aria-label="إلغاء الرد"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
     <form class="composer" id="composer" autocomplete="off">
       <div class="field">
         <input id="text" type="text" placeholder="اكتب رسالة" autocomplete="off" maxlength="1000" enterkeyhint="send" aria-label="اكتب رسالة">
@@ -81,16 +111,52 @@
       <button type="submit" class="send" id="sendBtn" aria-label="إرسال"><svg class="ic flip"><use href="#i-send"/></svg></button>
     </form>
   </section>
+
+  <section class="screen" id="transcript">
+    <div class="msgs" id="tmsgs"></div>
+  </section>
+</div>
+
+<div class="reactbar" id="reactBar" hidden role="dialog" aria-label="الرد على الرسالة">
+  <div class="rxrow">
+    <button type="button" data-emoji="👍">👍</button>
+    <button type="button" data-emoji="❤️">❤️</button>
+    <button type="button" data-emoji="😂">😂</button>
+    <button type="button" data-emoji="😮">😮</button>
+    <button type="button" data-emoji="😢">😢</button>
+    <button type="button" data-emoji="🙏">🙏</button>
+  </div>
+  <button type="button" class="rxreply" id="rxReply"><svg class="ic"><use href="#i-reply"/></svg><span>رد</span></button>
 </div>
 
 <div class="scrim" id="scrim" hidden></div>
 
 <div class="sheet" id="menuSheet" hidden role="dialog" aria-label="خيارات المحادثة">
   <div class="grab"></div>
-  <div class="sheetTitle">المحادثة</div>
+  <div class="sheetTitle" id="menuTitle">المحادثة</div>
+  <button class="row" data-act="exchange"><svg class="ic"><use href="#i-person"/></svg><span>تبادل حساب</span><svg class="ic chev"><use href="#i-chev"/></svg></button>
+  <button class="row" data-act="friend"><svg class="ic"><use href="#i-users"/></svg><span>طلب صداقة</span><svg class="ic chev"><use href="#i-chev"/></svg></button>
   <button class="row" data-act="skip"><svg class="ic"><use href="#i-skip"/></svg><span>غريب تاني</span><svg class="ic chev"><use href="#i-chev"/></svg></button>
   <button class="row danger" data-act="report"><svg class="ic"><use href="#i-flag"/></svg><span>إبلاغ وحظر</span><svg class="ic chev"><use href="#i-chev"/></svg></button>
   <button class="row" data-act="end"><svg class="ic"><use href="#i-end"/></svg><span>إنهاء المحادثة</span><svg class="ic chev"><use href="#i-chev"/></svg></button>
+  <button class="row danger" data-act="delete"><svg class="ic"><use href="#i-trash"/></svg><span>مسح المحادثة</span><svg class="ic chev"><use href="#i-chev"/></svg></button>
+  <div class="safe"></div>
+</div>
+
+<div class="sheet" id="exSheet" hidden role="dialog" aria-label="تبادل حساب">
+  <div class="grab"></div>
+  <div class="sheetTitle">تبادل حساب</div>
+  <p class="exNote">اكتب حسابك، والغريب هيشوف إنك عايز تبادل. الحساب نفسه مش هيظهر له غير لما يقبل.</p>
+  <div class="tiles explat" id="exPlat">
+    <button class="tile on" data-platform="telegram"><span>تليجرام</span></button>
+    <button class="tile" data-platform="whatsapp"><span>واتساب</span></button>
+    <button class="tile" data-platform="instagram"><span>إنستجرام</span></button>
+    <button class="tile" data-platform="other"><span>تاني</span></button>
+  </div>
+  <form class="exform" id="exForm" autocomplete="off">
+    <input id="exHandle" type="text" maxlength="120" placeholder="اسم المستخدم أو الرقم" aria-label="حسابك" autocomplete="off">
+    <button class="cta sm" id="exSend" type="submit">ابعت</button>
+  </form>
   <div class="safe"></div>
 </div>
 
