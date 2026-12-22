@@ -65,3 +65,37 @@
     img.setAttribute('draggable', 'false');
   });
 })();
+
+/* واتساب: الاسم بيتنسخ على الجهاز، واللينك بيفتح واتساب بالاسم جواه */
+(function () {
+  var link = document.querySelector('a.wa');
+  var hint = document.getElementById('wa-hint');
+  if (!link) return;
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) {}
+  }
+
+  function show() { if (hint) hint.hidden = false; }
+
+  link.addEventListener('click', function () {
+    var handle = link.getAttribute('data-handle') || link.textContent.trim();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(handle).then(show, function () { legacyCopy(handle); show(); });
+    } else {
+      legacyCopy(handle);
+      show();
+    }
+  });
+})();

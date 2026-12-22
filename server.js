@@ -7,10 +7,9 @@ const zlib = require('zlib');
 const site = JSON.parse(fs.readFileSync(path.join(__dirname, 'site.json'), 'utf8'));
 site.year = new Date().getFullYear();
 const PUBLIC = path.join(__dirname, 'public');
-const store = require('./lib/posts');
 const R = require('./lib/render');
 
-let data = store.load();
+const profile = JSON.parse(fs.readFileSync(path.join(__dirname, 'content', 'profile.json'), 'utf8'));
 
 // cache-busting version for the stylesheet and script, so a deploy is picked up immediately
 site.assetV = (() => {
@@ -31,14 +30,13 @@ const TYPES = {
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
-  '.xml': 'application/xml; charset=utf-8',
   '.woff2': 'font/woff2',
 };
 
 // أدوات التحميل الآلي: بنرفضها بالـ user agent. ده مش حماية حقيقية، أي حد يقدر يزوّر الاسم،
 // بس بيسدّ الطرق السهلة (curl وwget وhttrack وشبههم) اللي بيبدأ بيها أي حد عايز ياخد الملفات.
 const UA_DENY = [
-  'curl', 'wget', 'wget2', 'httrack', 'lftp', 'httrack', 'aria2',
+  'curl', 'wget', 'wget2', 'httrack', 'lftp', 'aria2',
   'python-requests', 'python-urllib', 'aiohttp', 'scrapy', 'httpx',
   'go-http-client', 'httpie', 'libwww-perl', 'winhttp', 'powershell',
   'postmanruntime', 'insomnia', 'axios', 'node-fetch', 'okhttp',
@@ -59,7 +57,7 @@ function send(req, res, status, body, type, extraHeaders) {
     'Referrer-Policy': 'strict-origin-when-cross-origin',
   }, extraHeaders || {});
   let payload = Buffer.from(body);
-  if (/^(text\/|application\/(xml|rss|json|javascript))/.test(headers['Content-Type']) &&
+  if (/^(text\/|application\/(xml|json|javascript))/.test(headers['Content-Type']) &&
       /\bgzip\b/.test(req.headers['accept-encoding'] || '') && payload.length > 512) {
     payload = zlib.gzipSync(payload, { level: 6 });
     headers['Content-Encoding'] = 'gzip';
@@ -71,10 +69,10 @@ function send(req, res, status, body, type, extraHeaders) {
   res.end(payload);
 }
 
-function html(req, res, status, markup, cache) {
-  // الصفحات عمرها ما تيجي من كاش قديم: أي ديبلوي بيتشاف على طول
+function html(req, res, status, markup) {
+  // الصفحة عمرها ما تيجي من كاش قديم: أي ديبلوي بيتشاف على طول
   send(req, res, status, markup, 'text/html; charset=utf-8', {
-    'Cache-Control': cache || 'no-store, no-cache, must-revalidate, max-age=0',
+    'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
     'Pragma': 'no-cache',
     'Expires': '0',
   });
@@ -82,9 +80,9 @@ function html(req, res, status, markup, cache) {
 
 function staticFile(req, res, rel) {
   const full = path.join(PUBLIC, path.normalize(rel).replace(/^(\.\.[\/\\])+/, ''));
-  if (!full.startsWith(PUBLIC)) return html(req, res, 404, R.notFound(site), 'no-store');
+  if (!full.startsWith(PUBLIC)) return html(req, res, 404, R.notFound(site));
   fs.readFile(full, (err, buf) => {
-    if (err) return html(req, res, 404, R.notFound(site), 'no-store');
+    if (err) return html(req, res, 404, R.notFound(site));
     const ext = path.extname(full).toLowerCase();
     const font = /\.woff2$/.test(ext);
     const immutable = /\.(svg|png|jpg|jpeg|webp)$/.test(ext);
@@ -100,10 +98,8 @@ function staticFile(req, res, rel) {
 }
 
 function sitemap() {
-  const urls = ['/', '/profile'];
-  for (const p of data.posts) urls.push(p.url);
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    urls.map(u => '  <url><loc>' + site.url + u + '</loc></url>').join('\n') + '\n</urlset>';
+    '  <url><loc>' + site.url + '/</loc></url>\n</urlset>';
 }
 
 function route(req, res) {
@@ -115,25 +111,19 @@ function route(req, res) {
     return send(req, res, 405, 'Method Not Allowed', 'text/plain; charset=utf-8', { Allow: 'GET, HEAD' });
   }
 
-  if (pathname === '/' ) return html(req, res, 200, R.homePage(site, data));
-  if (pathname === '/profile') return html(req, res, 200, R.profilePage(site, data.profile));
-  if (pathname === '/search') return html(req, res, 200, R.searchPage(site, (url.searchParams.get('q') || '').slice(0, 120), store.search(data.posts, url.searchParams.get('q')), data.posts.length), 'no-store');
+  if (pathname === '/') return html(req, res, 200, R.profilePage(site, profile));
+  if (pathname === '/profile') {
+    return send(req, res, 301, '', 'text/html; charset=utf-8', {
+      Location: '/', 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+    });
+  }
   if (pathname === '/sitemap.xml') return send(req, res, 200, sitemap(), 'application/xml; charset=utf-8', { 'Cache-Control': 'public, max-age=3600' });
   if (pathname === '/robots.txt') return send(req, res, 200, 'User-agent: *\nAllow: /\nSitemap: ' + site.url + '/sitemap.xml\n', 'text/plain; charset=utf-8', { 'Cache-Control': 'public, max-age=3600' });
   if (pathname === '/healthz') return send(req, res, 200, 'ok', 'text/plain; charset=utf-8', { 'Cache-Control': 'no-store' });
 
-  let m = pathname.match(/^\/post\/([^/]+)\/?$/);
-  if (m) {
-    const post = data.posts.find(p => p.slug === m[1]);
-    if (post) return html(req, res, 200, R.postPage(site, post, data));
-    return html(req, res, 404, R.notFound(site), 'no-store');
-  }
-
-  m = null;
-
   if (/^\/(blog\.css|blog\.js|img\/[\w\-./]+|fonts\/[\w\-./]+)$/.test(pathname)) return staticFile(req, res, pathname.slice(1));
 
-  return html(req, res, 404, R.notFound(site), 'no-store');
+  return html(req, res, 404, R.notFound(site));
 }
 
 const server = http.createServer((req, res) => {
@@ -152,6 +142,6 @@ const server = http.createServer((req, res) => {
 });
 
 const PORT = Number(process.env.PORT) || 3000;
-if (require.main === module) server.listen(PORT, () => console.log('blog on http://localhost:' + PORT));
+if (require.main === module) server.listen(PORT, () => console.log('profile on http://localhost:' + PORT));
 
-module.exports = { server, reload: () => { data = store.load(); } };
+module.exports = { server };
