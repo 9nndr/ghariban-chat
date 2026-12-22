@@ -304,7 +304,7 @@ function renderTranscript(c) {
   el.tmsgs.append(note);
 }
 function renderLive(c) {
-  [...el.msgs.querySelectorAll('.bubble, .sys')].forEach(n => n.remove());
+  [...el.msgs.querySelectorAll('.bubble, .sys, .offer')].forEach(n => n.remove());
   el.empty.hidden = c.msgs.length > 0;
   for (const m of c.msgs) {
     if (m.who === 'sys') el.msgs.append(sysNode(m.text));
@@ -704,7 +704,7 @@ function beginChat(ev) {
   el.empty.hidden = false;
   clearReply();
   closeReactBar();
-  [...el.msgs.querySelectorAll('.bubble, .sys')].forEach(n => n.remove());
+  [...el.msgs.querySelectorAll('.bubble, .sys, .offer')].forEach(n => n.remove());
   saveChats(true);
   show('chat');
 }
