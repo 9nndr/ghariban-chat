@@ -1,11 +1,11 @@
 {
-  "name": "ghariban-chat",
+  "name": "anir-blog",
   "version": "1.0.0",
-  "description": "غريبان — anonymous one-on-one stranger chat (Arabic RTL), no accounts, text only, with games",
+  "description": "مدونة أنير — مقالات عن بناء التطبيقات، التصميم العربي، والتكلفة الصفر",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check test.js",
+    "check": "node --check server.js && node --check lib/markdown.js && node --check lib/posts.js && node --check lib/render.js && node --check test.js",
     "test": "node test.js"
   },
   "engines": { "node": ">=18" },

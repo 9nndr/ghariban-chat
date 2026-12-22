@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="غلاف">
+<rect width="1200" height="630" fill="#101114"/>
+<g fill="none" stroke="#e8e6e3" stroke-width="2" opacity=".3">
+<path d="M760 120v390"/><path d="M840 120v390"/><path d="M920 120v390"/><path d="M1000 120v390"/>
+</g>
+<g fill="none" stroke="#d98c4a" stroke-width="3" stroke-linecap="round">
+<path d="M700 200c-90 0-90 120 0 120s90 120 0 120"/>
+<path d="M600 200c-90 0-90 120 0 120s90 120 0 120" opacity=".5"/>
+</g>
+<g fill="none" stroke="#e8e6e3" stroke-width="2" opacity=".5">
+<path d="M260 250h180M260 300h120M260 350h150"/>
+<path d="M440 250l-30 0M410 250l14-10M410 250l14 10"/>
+</g>
+</svg>
