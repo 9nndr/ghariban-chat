@@ -195,31 +195,6 @@ html[data-theme='light'] .i-moon { display: none; }
   html:not([data-theme]) .i-moon { display: none; }
 }
 
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  margin-top: 0.5rem;
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-
-.nav a {
-  padding-block: 0.75rem;
-  color: var(--ink-2);
-  text-decoration: none;
-}
-
-.nav a:hover { color: var(--ink); }
-
-.nav a[aria-current='page'] {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.35em;
-}
-
 /* ---------- المقدمة والقوائم ---------- */
 main { padding-bottom: 1rem; }
 
@@ -433,25 +408,6 @@ main { padding-bottom: 1rem; }
   color: var(--ink-2);
 }
 
-.tags { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.375rem; }
-
-.tags i {
-  font-style: normal;
-  color: var(--ink-2);
-  opacity: 0.6;
-}
-
-.tags a {
-  color: var(--ink-2);
-  text-decoration: none;
-  border-bottom: 1px solid var(--rule);
-}
-
-.tags a:hover {
-  color: var(--accent);
-  border-color: currentColor;
-}
-
 .pager {
   display: flex;
   flex-direction: column;
@@ -504,13 +460,6 @@ main { padding-bottom: 1rem; }
 
 .count { margin-top: 1.25rem; }
 
-.sub {
-  margin: 2.5rem 0 0.75rem;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 1.125rem;
-}
-
 .note {
   max-width: var(--measure);
   margin: 1.75rem 0;
@@ -523,59 +472,6 @@ main { padding-bottom: 1rem; }
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-
-.plain {
-  list-style: none;
-  margin: 1.5rem 0 0;
-  padding: 0;
-  max-width: var(--measure);
-}
-
-.plain li {
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-start;
-  gap: 0.75rem;
-  padding: 0.75rem 0;
-}
-
-.plain a {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 1.1875rem;
-  text-decoration: none;
-}
-
-.plain a:hover { color: var(--accent); }
-
-.plain span {
-  color: var(--ink-2);
-  font-size: 0.75rem;
-}
-
-.taglist {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.125rem;
-  max-width: var(--measure);
-  font-size: 0.875rem;
-}
-
-.taglist a {
-  color: var(--ink-2);
-  text-decoration: none;
-}
-
-.taglist a:hover { color: var(--accent); }
-
-.taglist i {
-  font-style: normal;
-  font-size: 0.6875rem;
-  margin-inline-start: 0.25rem;
-  opacity: 0.7;
-}
-
-.taglist a::after { content: none; }
 
 .find {
   display: flex;
@@ -616,8 +512,6 @@ main { padding-bottom: 1rem; }
 }
 
 .find button:hover { color: var(--accent); }
-
-.about { margin-top: 2rem; }
 
 /* ---------- التذييل ---------- */
 .foot {

@@ -29,8 +29,10 @@ async function main() {
   assert(post.text.includes('rel="canonical"'), 'canonical');
 
   const cat = await get(base, '/category/' + encodeURIComponent(posts[0].category));
-  assert.equal(cat.status, 200, 'category 200');
-  assert(cat.text.includes(posts[0].title), 'category lists post');
+  assert.equal(cat.status, 404, 'category route gone');
+
+  const tag = await get(base, '/tag/' + encodeURIComponent(posts[0].tags[0]));
+  assert.equal(tag.status, 404, 'tag route gone');
 
   const hit = await get(base, '/search?q=' + encodeURIComponent(posts[0].title.split(' ')[0]));
   assert.equal(hit.status, 200, 'search 200');
@@ -40,10 +42,10 @@ async function main() {
   assert(miss.text.includes('مفيش نتيجة'), 'search empty state');
 
   const about = await get(base, '/about');
-  assert.equal(about.status, 200, 'about 200');
+  assert.equal(about.status, 404, 'about route gone');
 
   const cats = await get(base, '/categories');
-  assert.equal(cats.status, 200, 'categories 200');
+  assert.equal(cats.status, 404, 'categories route gone');
 
   const rss = await get(base, '/feed.xml');
   assert(rss.text.includes('<rss'), 'rss');
@@ -53,13 +55,24 @@ async function main() {
   assert.equal(css.status, 200, 'css 200');
   assert(css.type.includes('text/css'), 'css type');
 
+  const map = await get(base, '/sitemap.xml');
+  assert.equal(map.status, 200, 'sitemap 200');
+  assert(!map.text.includes('/about'), 'sitemap has no about');
+  assert(!map.text.includes('/categories'), 'sitemap has no categories');
+  assert(!map.text.includes('/category/'), 'sitemap has no category routes');
+  assert(!map.text.includes('/tag/'), 'sitemap has no tag routes');
+
+  const homeAgain = await get(base, '/');
+  assert(!homeAgain.text.includes('href="/about"'), 'home has no about link');
+  assert(!homeAgain.text.includes('href="/categories"'), 'home has no categories link');
+
   const nf = await get(base, '/nope');
   assert.equal(nf.status, 404, '404');
 
   const trav = await get(base, '/img/../../server.js');
   assert.equal(trav.status, 404, 'no traversal');
 
-  console.log('ok: ' + posts.length + ' posts, ' + [...require('./lib/posts').load().categories.keys()].length + ' categories');
+  console.log('ok: ' + posts.length + ' posts');
   server.close();
 }
 
