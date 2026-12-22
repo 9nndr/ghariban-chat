@@ -42,7 +42,8 @@ async function main() {
   assert(page.cache.includes('no-store'), 'html is never cached');
 
   // مفيش أثر للمدونة
-  assert(!page.text.includes('<footer'), 'no footer');
+  assert(page.text.includes('<footer class="foot">'), 'footer is back');
+  assert(page.text.includes('أنير · ٢٠٢٦'), 'footer line exactly as it was');
   assert(!page.text.includes('wa-hint'), 'no hint line');
   assert(!page.text.includes('اتنسخ'), 'no words he did not write');
   assert(!page.text.includes('/feed.xml'), 'no feed link');
