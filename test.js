@@ -2,9 +2,17 @@
 const assert = require('assert');
 const { server } = require('./server');
 
-async function get(base, p) {
-  const res = await fetch(base + p);
-  return { status: res.status, type: res.headers.get('content-type') || '', text: await res.text() };
+// كل الطلبات هنا بتحاكي متصفح حقيقي، لأن السيرفر بيرفض أدوات التحميل الآلي بالـ user agent
+const BROWSER_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+
+async function get(base, p, ua) {
+  const res = await fetch(base + p, { headers: { 'user-agent': ua || BROWSER_UA } });
+  return {
+    status: res.status,
+    type: res.headers.get('content-type') || '',
+    cache: res.headers.get('cache-control') || '',
+    text: await res.text(),
+  };
 }
 
 async function main() {
@@ -47,9 +55,22 @@ async function main() {
   const cats = await get(base, '/categories');
   assert.equal(cats.status, 404, 'categories route gone');
 
-  const rss = await get(base, '/feed.xml');
-  assert(rss.text.includes('<rss'), 'rss');
-  assert(rss.text.includes(posts[0].url), 'rss item');
+  const feed = await get(base, '/feed.xml');
+  assert.equal(feed.status, 404, 'feed route gone');
+  assert(!home.text.includes('/feed.xml'), 'no feed link in the page');
+  assert(!home.text.includes('application/rss+xml'), 'no rss rel in the head');
+  assert(!home.text.includes('foot-links'), 'footer nav gone');
+  assert(!home.text.includes('بروفايل'), 'no profile link in the footer');
+  assert(home.cache.includes('no-store'), 'html is never cached');
+
+  const bot = await get(base, '/', 'curl/8.4.0');
+  assert.equal(bot.status, 403, 'curl gets 403');
+  const bot2 = await get(base, '/profile', 'Wget/1.21.3');
+  assert.equal(bot2.status, 403, 'wget gets 403');
+  const bot3 = await get(base, '/blog.css', 'python-requests/2.31.0');
+  assert.equal(bot3.status, 403, 'python-requests gets 403');
+  const google = await get(base, '/', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)');
+  assert.equal(google.status, 200, 'search crawlers still allowed');
 
   const css = await get(base, '/blog.css');
   assert.equal(css.status, 200, 'css 200');

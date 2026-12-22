@@ -25,3 +25,43 @@
   });
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', label);
 })();
+
+/* منع النسخ والاختصارات: ده بيمنع النسخ العادي، مش بيمنع اللي فاهم ياخد المحتوى */
+(function () {
+  var editable = function (el) {
+    return !!(el && el.closest && el.closest('input, textarea, [contenteditable=""], [contenteditable="true"]'));
+  };
+
+  document.addEventListener('contextmenu', function (e) {
+    if (!editable(e.target)) e.preventDefault();
+  }, { passive: false });
+
+  document.addEventListener('selectstart', function (e) {
+    if (!editable(e.target)) e.preventDefault();
+  }, { passive: false });
+
+  document.addEventListener('dragstart', function (e) {
+    if (e.target && e.target.tagName === 'IMG') e.preventDefault();
+  }, { passive: false });
+
+  ['copy', 'cut'].forEach(function (evt) {
+    document.addEventListener(evt, function (e) {
+      if (editable(e.target)) return;
+      var sel = String(window.getSelection ? window.getSelection() : '');
+      if (sel) e.preventDefault();
+    }, { passive: false });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var k = (e.key || '').toLowerCase();
+    var mod = e.ctrlKey || e.metaKey;
+    if (e.key === 'F12') { e.preventDefault(); return; }
+    if (!mod) return;
+    if (k === 'u' || k === 's') { e.preventDefault(); return; }
+    if (e.shiftKey && (k === 'i' || k === 'j' || k === 'c' || k === 'k')) e.preventDefault();
+  });
+
+  Array.prototype.forEach.call(document.images, function (img) {
+    img.setAttribute('draggable', 'false');
+  });
+})();
