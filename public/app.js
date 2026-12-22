@@ -983,7 +983,7 @@ async function sendFriendRequest() {
   if (!r || !r.ok) { toast('مش عارف أبعت الطلب دلوقتي'); return; }
   c.friendSent = Date.now();
   saveChats(true);
-  toast('الطلب اتبعت، ويفضل موجود ٧ أيام لحد ما يقبله');
+  toast('الطلب اتبعت وبيفضل ٧ أيام. السيرفر المجاني لو اتعمله نشر جديد الطلبات بتضيع.');
 }
 async function refreshFriends() {
   let r = null;
