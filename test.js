@@ -57,6 +57,7 @@ async function main() {
 
   const map = await get(base, '/sitemap.xml');
   assert.equal(map.status, 200, 'sitemap 200');
+  assert(map.text.includes('/profile'), 'sitemap lists the profile');
   assert(!map.text.includes('/about'), 'sitemap has no about');
   assert(!map.text.includes('/categories'), 'sitemap has no categories');
   assert(!map.text.includes('/category/'), 'sitemap has no category routes');
@@ -65,6 +66,21 @@ async function main() {
   const homeAgain = await get(base, '/');
   assert(!homeAgain.text.includes('href="/about"'), 'home has no about link');
   assert(!homeAgain.text.includes('href="/categories"'), 'home has no categories link');
+
+  const profile = await get(base, '/profile');
+  assert.equal(profile.status, 200, 'profile 200');
+  assert(profile.text.includes('class="lockup"'), 'name lockup');
+  assert(profile.text.includes('ANIR'), 'latin name');
+  assert(profile.text.includes('https://www.instagram.com/9k_9ik/'), 'instagram link');
+  assert(profile.text.includes('https://www.tiktok.com/@9k_9i'), 'tiktok link');
+  assert(profile.text.includes('https://www.snapchat.com/add/k99.ki'), 'snapchat link');
+  assert(profile.text.includes('https://t.me/k9_9i'), 'telegram link');
+  assert(!profile.text.includes('wa.me'), 'whatsapp is not a guessed link');
+  assert(profile.text.includes('/img/anir.jpg'), 'portrait');
+  assert(profile.text.includes('application/ld+json'), 'person json-ld');
+
+  const profileImg = await get(base, '/img/anir.jpg');
+  assert.equal(profileImg.status, 200, 'portrait served');
 
   const nf = await get(base, '/nope');
   assert.equal(nf.status, 404, '404');

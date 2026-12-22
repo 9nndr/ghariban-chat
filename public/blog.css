@@ -162,6 +162,8 @@ a { color: inherit; }
 
 a.name { color: var(--ink); }
 
+.name a { color: inherit; text-decoration: none; }
+
 .acts {
   display: flex;
   align-items: center;
@@ -513,6 +515,95 @@ main { padding-bottom: 1rem; }
 
 .find button:hover { color: var(--accent); }
 
+/* ---------- البروفايل ---------- */
+.who {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 1.25rem;
+  align-items: center;
+  margin-top: 2rem;
+}
+
+.portrait {
+  display: block;
+  width: 7rem;
+  height: 7rem;
+  object-fit: cover;
+  border-radius: 2px;
+  border: 1px solid var(--rule);
+  background: var(--wash);
+}
+
+.lockup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.lockup .ar {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 2.25rem;
+  line-height: 1.2;
+}
+
+.lockup .sep { color: var(--ink-2); }
+
+.lockup .en {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+}
+
+.bio {
+  margin: 1.75rem 0 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.1875rem;
+  line-height: 1.95;
+}
+
+.accounts {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.accounts li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.lbl {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.hdl {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  unicode-bidi: isolate;
+}
+
+a.hdl { border-bottom: 1px solid var(--rule); }
+
+a.hdl:hover {
+  color: var(--accent);
+  border-color: currentColor;
+}
+
+.accounts .hdl:not(a) { color: var(--ink-2); }
+
 /* ---------- التذييل ---------- */
 .foot {
   display: flex;
@@ -567,6 +658,15 @@ main { padding-bottom: 1rem; }
     align-items: flex-start;
     gap: 0.625rem;
   }
+
+  .who {
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1rem;
+  }
+
+  .portrait { width: 6.5rem; height: 6.5rem; }
+  .lockup .ar { font-size: 1.875rem; }
+  .bio { font-size: 1.125rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

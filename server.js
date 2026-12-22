@@ -79,7 +79,7 @@ function staticFile(req, res, rel) {
 }
 
 function sitemap() {
-  const urls = ['/'];
+  const urls = ['/', '/profile'];
   for (const p of data.posts) urls.push(p.url);
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     urls.map(u => '  <url><loc>' + site.url + u + '</loc></url>').join('\n') + '\n</urlset>';
@@ -95,6 +95,7 @@ function route(req, res) {
   }
 
   if (pathname === '/' ) return html(req, res, 200, R.homePage(site, data));
+  if (pathname === '/profile') return html(req, res, 200, R.profilePage(site, data.profile));
   if (pathname === '/search') return html(req, res, 200, R.searchPage(site, (url.searchParams.get('q') || '').slice(0, 120), store.search(data.posts, url.searchParams.get('q')), data.posts.length), 'no-store');
   if (pathname === '/feed.xml') return send(req, res, 200, R.rss(site, data.posts), 'application/rss+xml; charset=utf-8', { 'Cache-Control': 'public, max-age=600' });
   if (pathname === '/sitemap.xml') return send(req, res, 200, sitemap(), 'application/xml; charset=utf-8', { 'Cache-Control': 'public, max-age=3600' });
