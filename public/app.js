@@ -532,7 +532,7 @@ function openReactBar(bubble, m) {
   const r = bubble.getBoundingClientRect();
   const bw = el.reactBar.offsetWidth, bh = el.reactBar.offsetHeight;
   let top = r.top - bh - 10;
-  if (top < 8) top = Math.min(r.bottom + 10, window.innerHeight - bh - 8);
+  if (top < 60) top = Math.min(r.bottom + 10, window.innerHeight - bh - 96);
   let left = r.left + r.width / 2 - bw / 2;
   left = Math.max(8, Math.min(left, window.innerWidth - bw - 8));
   el.reactBar.style.top = top + 'px';
