@@ -65,11 +65,12 @@ function staticFile(req, res, rel) {
   fs.readFile(full, (err, buf) => {
     if (err) return html(req, res, 404, R.notFound(site), 'no-store');
     const ext = path.extname(full).toLowerCase();
-    const immutable = /\.(svg|png|jpg|jpeg|webp|woff2)$/.test(ext);
+    const font = /\.woff2$/.test(ext);
+    const immutable = /\.(svg|png|jpg|jpeg|webp)$/.test(ext);
     res.writeHead(200, {
       'Content-Type': TYPES[ext] || 'application/octet-stream',
       'Content-Length': buf.length,
-      'Cache-Control': immutable ? 'public, max-age=3600' : 'public, max-age=300',
+      'Cache-Control': font ? 'public, max-age=31536000, immutable' : immutable ? 'public, max-age=3600' : 'public, max-age=300',
       'X-Content-Type-Options': 'nosniff',
     });
     if (req.method === 'HEAD') return res.end();
@@ -122,7 +123,7 @@ function route(req, res) {
     return html(req, res, 404, R.notFound(site), 'no-store');
   }
 
-  if (/^\/(blog\.css|blog\.js|img\/[\w\-./]+)$/.test(pathname)) return staticFile(req, res, pathname.slice(1));
+  if (/^\/(blog\.css|blog\.js|img\/[\w\-./]+|fonts\/[\w\-./]+)$/.test(pathname)) return staticFile(req, res, pathname.slice(1));
 
   return html(req, res, 404, R.notFound(site), 'no-store');
 }

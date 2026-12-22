@@ -15,7 +15,9 @@ async function main() {
   assert.equal(home.status, 200, 'home 200');
   assert(home.text.includes('<html lang="ar" dir="rtl">'), 'rtl html');
   assert(home.text.includes('property="og:image"'), 'og image');
-  assert(home.text.includes('class="hero"'), 'featured hero');
+  assert(home.text.includes('class="list"'), 'post list');
+  assert(home.text.includes('/blog.css?v='), 'stylesheet');
+  assert(home.text.includes('/fonts/amiri-700-ar.woff2'), 'display font preloaded');
 
   const posts = require('./lib/posts').load().posts;
   assert(posts.length >= 3, 'at least three posts');

@@ -4,7 +4,6 @@ date: 2026-12-18
 category: تطبيقات
 tags: [أندرويد, GitHub Actions, بناء]
 excerpt: إزاي تطلع نسخة موقعة من تطبيق أندرويد وأنت مش فاتح لابتوب: Gradle على GitHub Actions، المفاتيح في Secrets، والملف بيرجع لك جاهز.
-cover: /img/covers/phone-build.svg
 ---
 
 أول ما بدأت أبني تطبيقات من الموبايل، كانت أكبر عقبة هي البناء نفسه. كتابة الكود ممكنة على أي محرر، لكن `gradlew assembleRelease` محتاج جهاز فيه JDK وAndroid SDK، وحاجة زي دي مش موجودة على موبايل عادي.
