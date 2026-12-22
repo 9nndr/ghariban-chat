@@ -35,7 +35,6 @@ async function main() {
   }
   assert(page.text.includes('href="https://wa.me/9k.9i"'), 'whatsapp row opens whatsapp');
   assert(page.text.includes('data-handle="9k.9i"'), 'whatsapp handle is copyable');
-  assert(page.text.includes('id="wa-hint"'), 'whatsapp hint exists');
   assert(page.text.includes('/img/anir.jpg'), 'portrait');
   assert(page.text.includes('application/ld+json'), 'person json-ld');
   assert(page.text.includes('<title>أنير — ANIR</title>'), 'title');
@@ -43,7 +42,9 @@ async function main() {
   assert(page.cache.includes('no-store'), 'html is never cached');
 
   // مفيش أثر للمدونة
-  assert(!page.text.includes('foot-links'), 'footer has no nav');
+  assert(!page.text.includes('<footer'), 'no footer');
+  assert(!page.text.includes('wa-hint'), 'no hint line');
+  assert(!page.text.includes('اتنسخ'), 'no words he did not write');
   assert(!page.text.includes('/feed.xml'), 'no feed link');
   assert(!page.text.includes('application/rss+xml'), 'no rss rel');
   assert(!page.text.includes('rel="alternate"'), 'no alternate links');

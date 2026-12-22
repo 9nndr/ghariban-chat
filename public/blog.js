@@ -69,7 +69,6 @@
 /* واتساب: الاسم بيتنسخ على الجهاز، واللينك بيفتح واتساب بالاسم جواه */
 (function () {
   var link = document.querySelector('a.wa');
-  var hint = document.getElementById('wa-hint');
   if (!link) return;
 
   function legacyCopy(text) {
@@ -87,15 +86,12 @@
     } catch (e) {}
   }
 
-  function show() { if (hint) hint.hidden = false; }
-
   link.addEventListener('click', function () {
     var handle = link.getAttribute('data-handle') || link.textContent.trim();
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(handle).then(show, function () { legacyCopy(handle); show(); });
+      navigator.clipboard.writeText(handle).catch(function () { legacyCopy(handle); });
     } else {
       legacyCopy(handle);
-      show();
     }
   });
 })();
