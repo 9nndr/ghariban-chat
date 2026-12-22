@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>غريبان — دردشة مع غريب</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:#14101f;color:#f3efff;min-height:100dvh;display:flex;flex-direction:column}
+  header{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;background:#1d1730}
+  h1{font-size:22px;margin:0} .counts{font-size:13px;color:#b9aede}
+  main{flex:1;display:flex;flex-direction:column;max-width:760px;width:100%;margin:0 auto;padding:16px}
+  .card{background:#211a38;border:1px solid #372c5c;border-radius:18px;padding:22px;text-align:center;margin:auto 0}
+  button{cursor:pointer;border:0;border-radius:12px;padding:12px 20px;font-size:16px;font-weight:700}
+  .primary{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;width:100%}
+  .ghost{background:#2c2350;color:#e7e0ff} .danger{background:#4c1d2e;color:#ffb4c8}
+  #chat{display:none;flex:1;flex-direction:column;gap:10px}
+  #msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px;min-height:220px}
+  .m{max-width:80%;padding:10px 14px;border-radius:16px;line-height:1.6;word-break:break-word}
+  .me{align-self:flex-start;background:#6d28d9;color:#fff;border-bottom-right-radius:4px}
+  .them{align-self:flex-end;background:#2c2350;border-bottom-left-radius:4px}
+  .sys{align-self:center;color:#b9aede;font-size:13px;text-align:center}
+  .row{display:flex;gap:8px} input[type=text]{flex:1;padding:12px;border-radius:12px;border:1px solid #372c5c;background:#1d1730;color:#fff;font-size:16px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap} .toolbar button{padding:9px 14px;font-size:14px}
+  #typing{height:20px;color:#b9aede;font-size:13px}
+  #game{display:none;background:#1d1730;border:1px solid #372c5c;border-radius:16px;padding:14px;text-align:center}
+  .board{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin:10px auto}
+  .cell{width:64px;height:64px;font-size:30px;background:#2c2350;color:#fff;border-radius:12px}
+  .pick{font-size:34px;background:#2c2350;border-radius:14px;padding:10px 16px}
+  label{display:flex;gap:8px;justify-content:center;margin:14px 0;font-size:15px}
+  footer{padding:12px;text-align:center;color:#8f83b8;font-size:12px}
+</style>
+</head>
+<body>
+<header><h1>🌙 غريبان</h1><div class="counts" id="counts"></div></header>
+<main>
+  <section class="card" id="landing">
+    <h2>غريبان… ومحادثة واحدة</h2>
+    <p>دوس ابدأ وهتتكلم مع شخص غريب عشوائي. من غير حساب ولا اسم ولا صورة، والرسايل مش بتتخزن.</p>
+    <label><input type="checkbox" id="adult"> أنا عندي ١٨ سنة أو أكتر</label>
+    <button class="primary" id="start" disabled style="opacity:.5">ابدأ المحادثة</button>
+    <p style="color:#b9aede;font-size:13px">ممنوع تبادل أرقام أو روابط — بتتحجب تلقائياً. لو حد ضايقك دوس إبلاغ.</p>
+  </section>
+
+  <section class="card" id="waiting" style="display:none">
+    <h2>بندور لك على غريب… ⏳</h2>
+    <p id="waitInfo"></p>
+    <button class="ghost" id="cancelWait">إلغاء</button>
+  </section>
+
+  <section id="chat">
+    <div class="toolbar">
+      <button class="ghost" id="next">التالي ⏭</button>
+      <button class="danger" id="report">إبلاغ وحظر 🚩</button>
+      <button class="ghost" id="end">إنهاء</button>
+      <span style="flex:1"></span>
+      <button class="ghost" data-game="ttt">إكس أو ❌⭕</button>
+      <button class="ghost" data-game="rps">حجر ورقة مقص ✊</button>
+      <button class="ghost" data-game="wyr">لو خيّروك 🤔</button>
+    </div>
+    <div id="game"></div>
+    <div id="msgs"></div>
+    <div id="typing"></div>
+    <form class="row" id="sendForm">
+      <input type="text" id="text" placeholder="اكتب رسالتك…" autocomplete="off" maxlength="1000">
+      <button class="primary" style="width:auto">إرسال</button>
+    </form>
+  </section>
+</main>
+<footer>غريبان — دردشة نصية مجهولة للبالغين فقط. الرسايل تعيش في الذاكرة وتموت مع انتهاء المحادثة.</footer>
+<script>
+let id=null, polling=null, matched=false;
+const $=s=>document.querySelector(s);
+const adult=$('#adult'), start=$('#start');
+adult.onchange=()=>{start.disabled=!adult.checked;start.style.opacity=adult.checked?1:.5};
+function show(which){for(const el of ['landing','waiting','chat']) $('#'+el).style.display = el===which ? (el==='chat'?'flex':'block') : 'none';}
+function sys(t){const d=document.createElement('div');d.className='sys';d.textContent=t;$('#msgs').appendChild(d);scroll();}
+function bubble(t,cls){const d=document.createElement('div');d.className='m '+cls;d.textContent=t;$('#msgs').appendChild(d);scroll();}
+function scroll(){$('#msgs').scrollTop=$('#msgs').scrollHeight;}
+async function api(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return r.json();}
+async function action(type,extra={}){return api('/api/action',{id,type,...extra});}
+start.onclick=async()=>{
+  const r=await api('/api/join',{adult:true});
+  if(r.error){alert('لازم تأكد إنك فوق ١٨');return;}
+  id=r.id; show('waiting'); pollLoop();
+};
+$('#cancelWait').onclick=async()=>{await action('end');stop();show('landing');};
+function stop(){clearInterval(polling);polling=null;id=null;matched=false;}
+async function pollLoop(){
+  clearInterval(polling);
+  polling=setInterval(async()=>{
+    if(!id)return;
+    let r; try{r=await api('/api/poll',{id});}catch{return;}
+    if(r.error){stop();show('landing');alert('الجلسة انتهت، ابدأ من جديد');return;}
+    $('#counts').textContent='متصلين: '+r.online+' · منتظرين: '+r.waiting;
+    for(const ev of r.events) handle(ev);
+  },700);
+}
+function handle(ev){
+  if(ev.type==='waiting'){show('waiting');$('#waitInfo').textContent='متصلين دلوقتي: '+ev.online+' — أول ما حد يدخل هتتوصل بيه.';}
+  if(ev.type==='matched'){matched=true;$('#msgs').innerHTML='';$('#game').style.display='none';show('chat');sys('اتصلت بغريب 👋 قول سلام');}
+  if(ev.type==='message'){bubble(ev.text,'them');$('#typing').textContent='';}
+  if(ev.type==='typing'){$('#typing').textContent='الغريب بيكتب…';setTimeout(()=>$('#typing').textContent='',2500);}
+  if(ev.type==='partner_left'){matched=false;sys('الغريب مشي. بندور لك على واحد تاني…');action('requeue');show('waiting');}
+  if(ev.type==='game') renderGame(ev.game);
+  if(ev.type==='game_waiting_pick') sys('الغريب اختار، مستني اختيارك في اللعبة');
+}
+$('#sendForm').onsubmit=async e=>{
+  e.preventDefault();
+  const t=$('#text').value.trim(); if(!t||!matched)return;
+  $('#text').value='';
+  const r=await action('message',{text:t});
+  if(r.ok){bubble(r.text,'me'); if(r.masked)sys('اتحجب رقم أو رابط من رسالتك لحمايتك');}
+  else if(r.error==='rate_limited') sys('هدّي شوية، بتبعت بسرعة قوي');
+};
+let typingSent=0;
+$('#text').oninput=()=>{const n=Date.now(); if(matched&&n-typingSent>2000){typingSent=n;action('typing');}};
+let nextArmed=false;
+$('#next').onclick=async()=>{
+  if(!nextArmed){nextArmed=true;$('#next').textContent='متأكد؟ دوس تاني';setTimeout(()=>{nextArmed=false;$('#next').textContent='التالي ⏭';},3000);return;}
+  nextArmed=false;$('#next').textContent='التالي ⏭';matched=false;show('waiting');await action('skip');
+};
+$('#report').onclick=async()=>{if(confirm('إبلاغ وحظر الغريب ده؟ مش هتتقابلوا تاني.')){matched=false;show('waiting');await action('report');}};
+$('#end').onclick=async()=>{await action('end');stop();show('landing');};
+document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{if(matched)action('game_start',{game:b.dataset.game});});
+
+function renderGame(g){
+  const box=$('#game'); if(!g){box.style.display='none';return;}
+  box.style.display='block';
+  const score=g.scores?`<div>النتيجة — أنت (${g.myRole==='x'?'❌':'⭕'}): ${g.scores[g.myRole]} · الغريب: ${g.scores[g.myRole==='x'?'o':'x']}</div>`:'';
+  if(g.kind==='ttt'){
+    const myTurn=g.turn===g.myRole&&!g.winner;
+    box.innerHTML=`<b>إكس أو</b> ${score}<div>${g.winner?(g.winner==='draw'?'تعادل 🤝':(g.winner===g.myRole?'كسبت 🎉':'الغريب كسب')):(myTurn?'دورك':'دور الغريب…')}</div>
+      <div class="board">${g.board.map((c,i)=>`<button class="cell" data-cell="${i}" ${c||!myTurn?'disabled':''}>${c==='x'?'❌':c==='o'?'⭕':''}</button>`).join('')}</div>
+      ${g.winner?'<button class="ghost" onclick="action(\'game_start\',{game:\'ttt\'})">العب تاني</button>':''}`;
+    box.querySelectorAll('[data-cell]').forEach(b=>b.onclick=()=>action('ttt_move',{cell:Number(b.dataset.cell)}));
+  } else if(g.kind==='rps'){
+    const names={rock:'✊ حجر',paper:'✋ ورقة',scissors:'✌️ مقص'};
+    box.innerHTML=`<b>حجر ورقة مقص</b> ${score}
+      ${g.picks?`<div>أنت: ${names[g.picks[g.myRole]]} · الغريب: ${names[g.picks[g.myRole==='x'?'o':'x']]}</div><div>${g.result==='draw'?'تعادل 🤝':(g.result===g.myRole?'كسبت 🎉':'الغريب كسب')}</div><button class="ghost" onclick="action('game_start',{game:'rps'})">العب تاني</button>`
+      :`<div>${g.myPick?'اخترت، مستني الغريب…':'اختار:'}</div><div class="row" style="justify-content:center">${Object.keys(names).map(k=>`<button class="pick" data-pick="${k}" ${g.myPick?'disabled':''}>${names[k]}</button>`).join('')}</div>`}`;
+    box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>action('pick',{pick:b.dataset.pick}));
+  } else if(g.kind==='wyr'){
+    box.innerHTML=`<b>لو خيّروك 🤔</b>
+      ${g.picks?`<div>${g.result==='same'?'اخترتوا نفس الحاجة 🎉':'اخترتوا حاجتين مختلفتين 😄'}</div><button class="ghost" onclick="action('game_start',{game:'wyr'})">سؤال تاني</button>`
+      :`<div>${g.myPick!==null&&g.myPick!==undefined?'اخترت، مستني الغريب…':'تختار إيه؟'}</div><div class="row" style="justify-content:center"><button class="ghost" data-pick="0">${g.question[0]}</button><button class="ghost" data-pick="1">${g.question[1]}</button></div>`}`;
+    box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>action('pick',{pick:Number(b.dataset.pick)}));
+  }
+}
+fetch('/api/health').then(r=>r.json()).then(r=>$('#counts').textContent='متصلين: '+r.online+' · منتظرين: '+r.waiting).catch(()=>{});
+</script>
+</body>
+</html>
