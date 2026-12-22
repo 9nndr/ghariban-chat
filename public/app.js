@@ -203,6 +203,7 @@ function preview(c) {
     if (m.who === 'offer') return 'تبادل حساب';
     return (m.who === 'out' ? 'أنت: ' : '') + m.text;
   }
+  if (c.id === activeId) return 'محادثة شغالة دلوقتي';
   const last = c.msgs[c.msgs.length - 1];
   return last ? last.text : 'محادثة من غير رسايل';
 }

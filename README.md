@@ -2,7 +2,7 @@
 
 موقع دردشة عربي مجهول: غريبان ومحادثة واحدة. دوس «ابدأ» وهتتوصل عشوائياً بشخص غريب، من غير حساب ولا اسم ولا صورة.
 
-Anonymous one-on-one stranger chat (Arabic RTL). Press start and you're matched at random with another visitor. No account, no profile, text only, messages live in memory only and die with the session.
+Anonymous one-on-one stranger chat (Arabic RTL). Press start and you're matched at random with another visitor. No account, no profile, text only. The live session lives in server memory (a restart ends it), while your own copy of every conversation is kept in your browser only.
 
 ## المميزات / Features
 
@@ -12,6 +12,8 @@ Anonymous one-on-one stranger chat (Arabic RTL). Press start and you're matched 
 - مؤشر «بيكتب…» وعدّاد متصلين ومنتظرين / Typing indicator, online/waiting counts
 - ألعاب جوه المحادثة: إكس أو، حجر ورقة مقص، لو خيّروك / In-chat games: tic-tac-toe, rock-paper-scissors, would-you-rather
 - حجب تلقائي لأرقام الهواتف والروابط + حد لمعدل الإرسال / Phone/URL masking + rate limit
+- قايمة محادثات محفوظة على جهازك، ورد على رسالة، وريأكشن، وعلامات تسليم وقراءة، ومؤشر بيكتب، وحالة متصل / Local chats list, replies, reactions, delivery and read marks, typing and presence
+- تبادل حساب بموافقة الطرفين، وطلب صداقة بيفضل ٧ أيام / Contact exchange with consent, friend requests kept 7 days
 - تأكيد ١٨+ قبل الدخول / 18+ gate
 - صفر مكتبات خارجية — Node.js بس / Zero dependencies, plain Node.js
 
