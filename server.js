@@ -12,6 +12,15 @@ const R = require('./lib/render');
 
 let data = store.load();
 
+// cache-busting version for the stylesheet and script, so a deploy is picked up immediately
+site.assetV = (() => {
+  try {
+    const a = fs.statSync(path.join(PUBLIC, 'blog.css')).mtimeMs | 0;
+    const b = fs.statSync(path.join(PUBLIC, 'blog.js')).mtimeMs | 0;
+    return String(Math.max(a, b));
+  } catch { return '1'; }
+})();
+
 const TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -60,7 +69,7 @@ function staticFile(req, res, rel) {
     res.writeHead(200, {
       'Content-Type': TYPES[ext] || 'application/octet-stream',
       'Content-Length': buf.length,
-      'Cache-Control': immutable ? 'public, max-age=86400' : 'public, max-age=300',
+      'Cache-Control': immutable ? 'public, max-age=3600' : 'public, max-age=300',
       'X-Content-Type-Options': 'nosniff',
     });
     if (req.method === 'HEAD') return res.end();
