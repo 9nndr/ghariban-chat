@@ -15,8 +15,8 @@ let data = store.load();
 // cache-busting version for the stylesheet and script, so a deploy is picked up immediately
 site.assetV = (() => {
   try {
-    const a = fs.statSync(path.join(PUBLIC, 'blog.css')).mtimeMs | 0;
-    const b = fs.statSync(path.join(PUBLIC, 'blog.js')).mtimeMs | 0;
+    const a = Math.floor(fs.statSync(path.join(PUBLIC, 'blog.css')).mtimeMs / 1000);
+    const b = Math.floor(fs.statSync(path.join(PUBLIC, 'blog.js')).mtimeMs / 1000);
     return String(Math.max(a, b));
   } catch { return '1'; }
 })();
